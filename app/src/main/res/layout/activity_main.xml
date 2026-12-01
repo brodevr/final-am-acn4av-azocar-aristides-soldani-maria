@@ -44,6 +44,8 @@
                     android:layout_width="@dimen/avatar_size"
                     android:layout_height="@dimen/avatar_size"
                     android:background="@drawable/bg_circle_navy"
+                    android:contentDescription="@string/desc_perfil"
+                    android:foreground="?attr/selectableItemBackgroundBorderless"
                     android:gravity="center"
                     android:text="@string/avatar_iniciales"
                     android:textColor="@color/white"

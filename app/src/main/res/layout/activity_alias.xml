@@ -69,7 +69,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="@string/valor_alias"
+                    android:text="@string/dato_cargando"
                     android:textColor="@color/navy"
                     android:textSize="@dimen/text_body"
                     android:textStyle="bold" />
@@ -114,7 +114,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="@string/valor_cbu"
+                    android:text="@string/dato_cargando"
                     android:textColor="@color/navy"
                     android:textSize="@dimen/text_body"
                     android:textStyle="bold" />
