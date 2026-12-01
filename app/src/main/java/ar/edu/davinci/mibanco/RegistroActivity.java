@@ -143,7 +143,10 @@ public class RegistroActivity extends AppCompatActivity {
                 .collection("usuarios")
                 .document(uid)
                 .set(datos)
-                .addOnSuccessListener(this, v -> irAHome())
+                .addOnSuccessListener(this, v -> {
+                    Toast.makeText(this, R.string.msg_cuenta_creada, Toast.LENGTH_LONG).show();
+                    irAHome();
+                })
                 .addOnFailureListener(this, e -> mostrarError(R.string.msg_registro_error));
     }
 

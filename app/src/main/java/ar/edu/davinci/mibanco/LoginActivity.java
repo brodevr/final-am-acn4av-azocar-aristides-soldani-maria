@@ -90,6 +90,13 @@ public class LoginActivity extends AppCompatActivity {
                 .addOnCompleteListener(this, task -> {
                     setCargando(false);
                     if (task.isSuccessful()) {
+                        String nombre = auth.getCurrentUser() != null
+                                ? auth.getCurrentUser().getDisplayName() : null;
+                        if (nombre == null || nombre.isEmpty()) {
+                            nombre = getString(R.string.saludo_generico);
+                        }
+                        Toast.makeText(this, getString(R.string.msg_bienvenida,
+                                MainActivity.primerNombre(nombre)), Toast.LENGTH_SHORT).show();
                         irAHome();
                     } else {
                         Toast.makeText(this, R.string.msg_login_error, Toast.LENGTH_LONG).show();
