@@ -8,34 +8,25 @@
     <dimen name="space_xl">22dp</dimen>
 
     <!-- Radios -->
-    <dimen name="radius_card">20dp</dimen>
     <dimen name="radius_item">18dp</dimen>
-    <dimen name="radius_pill">14dp</dimen>
 
     <!-- Tipografía -->
     <dimen name="text_saldo">32sp</dimen>
     <dimen name="text_title">18sp</dimen>
-    <dimen name="text_section">14sp</dimen>
     <dimen name="text_body">13sp</dimen>
     <dimen name="text_caption">11sp</dimen>
+    <dimen name="text_brand">28sp</dimen>
+    <dimen name="text_cotizacion">18sp</dimen>
+    <dimen name="text_monto_detalle">30sp</dimen>
 
     <!-- Componentes -->
     <dimen name="avatar_size">44dp</dimen>
-    <dimen name="icon_circle">38dp</dimen>
-    <dimen name="action_icon">40dp</dimen>
-    <dimen name="fab_size">54dp</dimen>
     <dimen name="avatar_movimiento">44dp</dimen>
+    <dimen name="avatar_detalle">72dp</dimen>
     <dimen name="badge_size">18dp</dimen>
     <dimen name="header_icon">24dp</dimen>
-
-    <dimen name="logo_login">64dp</dimen>
-    <dimen name="text_brand">28sp</dimen>
-    <dimen name="login_header_padding">48dp</dimen>
     <dimen name="touch_target">40dp</dimen>
-
-    <dimen name="text_cotizacion">18sp</dimen>
+    <dimen name="logo_login">64dp</dimen>
+    <dimen name="login_header_padding">48dp</dimen>
     <dimen name="cotizaciones_alto_min">72dp</dimen>
-
-    <dimen name="avatar_detalle">72dp</dimen>
-    <dimen name="text_monto_detalle">30sp</dimen>
 </resources>
