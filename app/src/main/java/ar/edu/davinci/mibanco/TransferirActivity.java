@@ -36,12 +36,15 @@ public class TransferirActivity extends AppCompatActivity {
         Button btnVolver = findViewById(R.id.btnVolver);
 
         saldoDisponible = getIntent().getDoubleExtra(EXTRA_SALDO, 0);
-        tvSaldoDisponible.setText("Disponible: " + MainActivity.formatearPesos(saldoDisponible));
+        tvSaldoDisponible.setText(getString(R.string.saldo_disponible_formato,
+                MainActivity.formatearPesos(saldoDisponible)));
 
         // Contactos creados dinamicamente desde Java
-        agregarContacto("Martina Rios", "martina.rios");
-        agregarContacto("Juan Pablo Torres", "jp.torres");
-        agregarContacto("Sofia Duarte", "sofi.duarte");
+        String[] nombres = getResources().getStringArray(R.array.contactos_nombres);
+        String[] alias = getResources().getStringArray(R.array.contactos_alias);
+        for (int i = 0; i < nombres.length; i++) {
+            agregarContacto(nombres[i], alias[i]);
+        }
 
         btnVolver.setOnClickListener(v -> finish());
         btnConfirmar.setOnClickListener(v -> confirmar());
