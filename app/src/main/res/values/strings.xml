@@ -6,13 +6,11 @@
     <string name="saludo">Hola, Carlos</string>
     <string name="bienvenida">Bienvenido de nuevo</string>
     <string name="avatar_iniciales">CM</string>
-    <string name="desc_notificaciones">Notificaciones</string>
 
     <!-- Card de saldo -->
     <string name="saldo_disponible">Saldo disponible</string>
     <string name="saldo_monto">$ 245.680,50</string>
     <string name="cuenta_principal">Cuenta principal •••• 4821</string>
-    <string name="desc_ver_saldo">Mostrar u ocultar saldo</string>
 
     <!-- Acciones rápidas -->
     <string name="accion_transferir">Transferir</string>
@@ -32,31 +30,7 @@
     <string name="mov_reembolso">Reembolso</string>
     <string name="mov_recibida">Transferencia recibida</string>
 
-    <!-- Tarjeta -->
-    <string name="titulo_tarjeta">Tu tarjeta</string>
-    <string name="tarjeta_banco">MiBanco</string>
-    <string name="tarjeta_numero">•••• •••• •••• 4821</string>
-    <string name="tarjeta_titular_label">TITULAR</string>
-    <string name="tarjeta_titular">Carlos Méndez</string>
-    <string name="tarjeta_vence_label">VENCE</string>
-    <string name="tarjeta_vence">09/29</string>
-
-    <!-- Bottom nav -->
-    <string name="nav_inicio">Inicio</string>
-    <string name="nav_movimientos">Movimientos</string>
-    <string name="nav_escanear">Escanear</string>
-    <string name="nav_pagos">Pagos</string>
-    <string name="nav_perfil">Perfil</string>
-
-    <!-- Mensajes (toast) -->
-    <string name="msg_notificaciones">3 notificaciones nuevas</string>
-    <string name="msg_escanear_qr">Escanear código QR</string>
-
     <!-- Diálogo de transferencia -->
-    <string name="dialog_transferir_titulo">Nueva transferencia</string>
-    <string name="dialog_destinatario">Destinatario</string>
-    <string name="dialog_monto">Monto</string>
-    <string name="dialog_confirmar">Confirmar</string>
     <string name="dialog_cancelar">Cancelar</string>
 
     <!-- Transferir -->
@@ -66,20 +40,16 @@
     <string name="label_contactos">Contactos frecuentes</string>
     <string name="label_monto">¿Cuánto querés transferir?</string>
     <string name="hint_monto">0</string>
-    <string name="btn_continuar">Continuar</string>
     <string name="btn_confirmar">Confirmar transferencia</string>
     <string name="msg_transferencia_ok">Transferencia realizada</string>
     <string name="msg_monto_invalido">Ingresá un monto válido</string>
     <string name="msg_saldo_insuficiente">Saldo insuficiente</string>
     <string name="msg_destinatario_vacio">Ingresá un destinatario</string>
-    <string name="mov_transferencia_enviada">Transferencia enviada</string>
 
     <!-- Alias -->
     <string name="titulo_alias">Tus datos</string>
     <string name="label_alias">Alias</string>
     <string name="label_cbu">CBU</string>
-    <string name="valor_alias">carlos.mendez.mp</string>
-    <string name="valor_cbu">0000003100010203040506</string>
     <string name="btn_copiar">Copiar</string>
     <string name="msg_alias_copiado">Alias copiado</string>
     <string name="msg_cbu_copiado">CBU copiado</string>
@@ -89,7 +59,6 @@
     <string name="desc_ocultar_saldo">Mostrar u ocultar saldo</string>
     <string name="saldo_oculto">• • • • • •</string>
     <string name="desc_logo">Logo del banco</string>
-    <string name="ahora">Recién</string>
 
     <!-- Login y registro -->
     <string name="subtitulo_login">Tu banco, en tu bolsillo</string>
@@ -153,4 +122,33 @@
     <string name="btn_compartir">Compartir comprobante</string>
     <string name="compartir_titulo">Compartir con</string>
     <string name="compartir_texto">Comprobante MiBanco\n%1$s\nMonto: %2$s\nFecha: %3$s\nOperación: %4$s</string>
+
+    <!-- Perfil -->
+    <string name="titulo_perfil">Mi perfil</string>
+    <string name="desc_perfil">Abrir mi perfil</string>
+    <string name="hint_alias_perfil">Alias</string>
+    <string name="helper_alias">Entre 6 y 20 caracteres: letras minúsculas, números y puntos</string>
+    <string name="btn_guardar">Guardar cambios</string>
+    <string name="dato_cargando">—</string>
+    <string name="msg_perfil_actualizado">Perfil actualizado</string>
+    <string name="msg_perfil_error">No pudimos guardar los cambios. Intentá de nuevo</string>
+    <string name="msg_alias_invalido">El alias debe tener entre 6 y 20 caracteres: letras minúsculas, números o puntos</string>
+    <string name="msg_sin_cambios">No hay cambios para guardar</string>
+
+    <!-- Notificaciones de sesión -->
+    <string name="msg_bienvenida">Hola, %1$s. Ingresaste a tu cuenta</string>
+    <string name="msg_cuenta_creada">Cuenta creada. ¡Bienvenido/a a MiBanco!</string>
+
+    <!-- Transferir -->
+    <string name="saldo_disponible_formato">Disponible: %1$s</string>
+    <string-array name="contactos_nombres">
+        <item>Martina Rios</item>
+        <item>Juan Pablo Torres</item>
+        <item>Sofia Duarte</item>
+    </string-array>
+    <string-array name="contactos_alias">
+        <item>martina.rios</item>
+        <item>jp.torres</item>
+        <item>sofi.duarte</item>
+    </string-array>
 </resources>
