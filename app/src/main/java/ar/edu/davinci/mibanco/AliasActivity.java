@@ -10,6 +10,9 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+
 public class AliasActivity extends AppCompatActivity {
 
     @Override
@@ -24,6 +27,33 @@ public class AliasActivity extends AppCompatActivity {
         Button btnVolver = findViewById(R.id.btnVolverAlias);
 
         btnVolver.setOnClickListener(v -> finish());
+
+        // Hasta que lleguen los datos no hay nada que copiar
+        btnCopiarAlias.setEnabled(false);
+        btnCopiarCbu.setEnabled(false);
+
+        FirebaseUser usuario = FirebaseAuth.getInstance().getCurrentUser();
+        if (usuario == null) {
+            finish();
+            return;
+        }
+
+        // Alias y CBU propios del usuario, guardados en su documento de Firestore
+        new BancoRepositorio(usuario.getUid()).usuario().get()
+                .addOnSuccessListener(this, doc -> {
+                    String alias = doc.getString(BancoRepositorio.CAMPO_ALIAS);
+                    String cbu = doc.getString(BancoRepositorio.CAMPO_CBU);
+                    if (alias != null) {
+                        tvAlias.setText(alias);
+                        btnCopiarAlias.setEnabled(true);
+                    }
+                    if (cbu != null) {
+                        tvCbu.setText(cbu);
+                        btnCopiarCbu.setEnabled(true);
+                    }
+                })
+                .addOnFailureListener(this, e ->
+                        Toast.makeText(this, R.string.msg_error_carga, Toast.LENGTH_SHORT).show());
 
         btnCopiarAlias.setOnClickListener(v ->
                 copiar("alias", tvAlias.getText().toString(), R.string.msg_alias_copiado));
