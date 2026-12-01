@@ -415,14 +415,15 @@ public class MainActivity extends AppCompatActivity {
         tvAvatar.setText(iniciales(nombre));
     }
 
-    /** Cuentas creadas antes de esta versión no tienen alias ni CBU: se generan una vez. */
+    /** Si a la cuenta le falta el CBU o el alias, se generan una sola vez. */
     private void asignarDatosSiHaceFalta(DocumentSnapshot doc) {
-        if (!doc.exists() || doc.getString(BancoRepositorio.CAMPO_ALIAS) != null
-                || doc.getMetadata().isFromCache() || asignandoDatos) {
+        boolean completo = doc.getString(BancoRepositorio.CAMPO_ALIAS) != null
+                && doc.getString(BancoRepositorio.CAMPO_CBU) != null;
+        if (!doc.exists() || completo || asignandoDatos) {
             return;
         }
         asignandoDatos = true;
-        repo.asignarDatosCuenta(nombre)
+        repo.asegurarDatosCuenta(nombre)
                 .addOnCompleteListener(this, t -> asignandoDatos = false);
     }
 

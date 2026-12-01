@@ -38,22 +38,27 @@ public class AliasActivity extends AppCompatActivity {
             return;
         }
 
-        // Alias y CBU propios del usuario, guardados en su documento de Firestore
-        new BancoRepositorio(usuario.getUid()).usuario().get()
-                .addOnSuccessListener(this, doc -> {
-                    String alias = doc.getString(BancoRepositorio.CAMPO_ALIAS);
-                    String cbu = doc.getString(BancoRepositorio.CAMPO_CBU);
-                    if (alias != null) {
-                        tvAlias.setText(alias);
-                        btnCopiarAlias.setEnabled(true);
-                    }
-                    if (cbu != null) {
-                        tvCbu.setText(cbu);
-                        btnCopiarCbu.setEnabled(true);
-                    }
-                })
-                .addOnFailureListener(this, e ->
-                        Toast.makeText(this, R.string.msg_error_carga, Toast.LENGTH_SHORT).show());
+        // Alias y CBU propios del usuario. Se escucha el documento en tiempo real:
+        // si la Home todavía los está generando, aparecen apenas se guardan.
+        new BancoRepositorio(usuario.getUid()).usuario().addSnapshotListener(this, (doc, error) -> {
+            if (error != null) {
+                Toast.makeText(this, R.string.msg_error_carga, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (doc == null) {
+                return;
+            }
+            String alias = doc.getString(BancoRepositorio.CAMPO_ALIAS);
+            String cbu = doc.getString(BancoRepositorio.CAMPO_CBU);
+            if (alias != null) {
+                tvAlias.setText(alias);
+                btnCopiarAlias.setEnabled(true);
+            }
+            if (cbu != null) {
+                tvCbu.setText(cbu);
+                btnCopiarCbu.setEnabled(true);
+            }
+        });
 
         btnCopiarAlias.setOnClickListener(v ->
                 copiar("alias", tvAlias.getText().toString(), R.string.msg_alias_copiado));

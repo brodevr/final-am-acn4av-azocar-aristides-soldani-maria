@@ -4,12 +4,15 @@ import android.content.Context;
 import android.net.Uri;
 
 import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.SetOptions;
+import com.google.firebase.firestore.Source;
 import com.google.firebase.firestore.WriteBatch;
 
 import java.text.Normalizer;
@@ -89,14 +92,31 @@ public class BancoRepositorio {
     }
 
     /**
-     * Genera y guarda el alias y el CBU propios del usuario.
-     * Se llama una sola vez: cuando la Home detecta que el documento todavía no los tiene.
+     * Completa lo que le falte a la cuenta: el CBU siempre se genera solo,
+     * y el alias se genera solo si el usuario todavía no eligió uno.
+     * Se lee directo del servidor (no del caché) para no pisar datos que ya existen.
      */
-    public Task<Void> asignarDatosCuenta(String nombre) {
-        Map<String, Object> datos = new HashMap<>();
-        datos.put(CAMPO_ALIAS, generarAlias(nombre));
-        datos.put(CAMPO_CBU, generarCbu());
-        return usuario().set(datos, SetOptions.merge());
+    public Task<Void> asegurarDatosCuenta(String nombre) {
+        return usuario().get(Source.SERVER).continueWithTask(t -> {
+            if (!t.isSuccessful()) {
+                return Tasks.forException(t.getException());
+            }
+            DocumentSnapshot doc = t.getResult();
+            if (!doc.exists()) {
+                return Tasks.forResult(null);
+            }
+            Map<String, Object> faltantes = new HashMap<>();
+            if (doc.getString(CAMPO_ALIAS) == null) {
+                faltantes.put(CAMPO_ALIAS, generarAlias(nombre));
+            }
+            if (doc.getString(CAMPO_CBU) == null) {
+                faltantes.put(CAMPO_CBU, generarCbu());
+            }
+            if (faltantes.isEmpty()) {
+                return Tasks.forResult(null);
+            }
+            return usuario().set(faltantes, SetOptions.merge());
+        });
     }
 
     /** Actualiza los datos editables del perfil en Firestore. */
