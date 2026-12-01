@@ -58,6 +58,10 @@ public class MainActivity extends AppCompatActivity {
     private boolean saldoCargado = false;
     private boolean saldoVisible = true;
     private boolean inicializando = false;
+    private boolean asignandoDatos = false;
+
+    private TextView tvSaludo;
+    private TextView tvAvatar;
 
     // Cotizaciones del dólar
     private static final String[] CASAS = {"oficial", "blue", "bolsa"};
@@ -116,12 +120,13 @@ public class MainActivity extends AppCompatActivity {
         Button btnTransferir = findViewById(R.id.btnTransferir);
         Button btnAlias = findViewById(R.id.btnAlias);
         TextView tvVerTodos = findViewById(R.id.tvVerTodos);
-        TextView tvSaludo = findViewById(R.id.tvSaludo);
-        TextView tvAvatar = findViewById(R.id.tvAvatar);
+        tvSaludo = findViewById(R.id.tvSaludo);
+        tvAvatar = findViewById(R.id.tvAvatar);
         ImageView btnLogout = findViewById(R.id.btnLogout);
 
-        tvSaludo.setText(getString(R.string.saludo_nombre, primerNombre(nombre)));
-        tvAvatar.setText(iniciales(nombre));
+        actualizarSaludo();
+        tvAvatar.setOnClickListener(v ->
+                startActivity(new Intent(this, PerfilActivity.class)));
 
         adapter = new MovimientoAdapter(movimientos,
                 m -> DetalleMovimientoActivity.abrir(this, m));
@@ -281,6 +286,15 @@ public class MainActivity extends AppCompatActivity {
                 return;
             }
             inicializarSiHaceFalta(doc);
+            asignarDatosSiHaceFalta(doc);
+
+            // El nombre puede cambiar desde el Perfil: lo tomamos siempre de Firestore
+            String nombreGuardado = doc.getString(BancoRepositorio.CAMPO_NOMBRE);
+            if (nombreGuardado != null && !nombreGuardado.isEmpty()
+                    && !nombreGuardado.equals(nombre)) {
+                nombre = nombreGuardado;
+                actualizarSaludo();
+            }
 
             Double valor = doc.getDouble(BancoRepositorio.CAMPO_SALDO);
             if (valor != null) {
@@ -396,11 +410,27 @@ public class MainActivity extends AppCompatActivity {
         finish();
     }
 
-    private static String primerNombre(String nombre) {
+    private void actualizarSaludo() {
+        tvSaludo.setText(getString(R.string.saludo_nombre, primerNombre(nombre)));
+        tvAvatar.setText(iniciales(nombre));
+    }
+
+    /** Cuentas creadas antes de esta versión no tienen alias ni CBU: se generan una vez. */
+    private void asignarDatosSiHaceFalta(DocumentSnapshot doc) {
+        if (!doc.exists() || doc.getString(BancoRepositorio.CAMPO_ALIAS) != null
+                || doc.getMetadata().isFromCache() || asignandoDatos) {
+            return;
+        }
+        asignandoDatos = true;
+        repo.asignarDatosCuenta(nombre)
+                .addOnCompleteListener(this, t -> asignandoDatos = false);
+    }
+
+    static String primerNombre(String nombre) {
         return nombre.trim().split("\\s+")[0];
     }
 
-    private static String iniciales(String nombre) {
+    static String iniciales(String nombre) {
         String[] partes = nombre.trim().split("\\s+");
         StringBuilder resultado = new StringBuilder();
         for (int i = 0; i < Math.min(2, partes.length); i++) {

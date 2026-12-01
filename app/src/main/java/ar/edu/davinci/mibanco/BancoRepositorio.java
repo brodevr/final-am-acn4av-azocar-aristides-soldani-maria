@@ -12,9 +12,12 @@ import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.firestore.WriteBatch;
 
+import java.text.Normalizer;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Random;
 
 /**
  * Acceso a los datos de un usuario en Firestore.
@@ -23,6 +26,16 @@ public class BancoRepositorio {
 
     public static final String CAMPO_SALDO = "saldo";
     public static final String CAMPO_DEMO = "demoCargado";
+    public static final String CAMPO_NOMBRE = "nombre";
+    public static final String CAMPO_ALIAS = "alias";
+    public static final String CAMPO_CBU = "cbu";
+
+    /** Alias válido: 6 a 20 caracteres entre letras minúsculas, números y puntos. */
+    public static final String PATRON_ALIAS = "^[a-z0-9.]{6,20}$";
+
+    private static final int LARGO_ALIAS_MAX = 20;
+    private static final String PREFIJO_CBU = "00000031"; // 8 dígitos: banco y sucursal
+    private static final int DIGITOS_CUENTA_CBU = 14;     // 8 + 14 = 22 dígitos
     public static final double SALDO_INICIAL = 250000.0;
     public static final int LIMITE_HOME = 5;
 
@@ -73,6 +86,56 @@ public class BancoRepositorio {
         batch.update(usuario(), CAMPO_SALDO, FieldValue.increment(-monto));
         batch.set(movimientos().document(), mov);
         return batch.commit();
+    }
+
+    /**
+     * Genera y guarda el alias y el CBU propios del usuario.
+     * Se llama una sola vez: cuando la Home detecta que el documento todavía no los tiene.
+     */
+    public Task<Void> asignarDatosCuenta(String nombre) {
+        Map<String, Object> datos = new HashMap<>();
+        datos.put(CAMPO_ALIAS, generarAlias(nombre));
+        datos.put(CAMPO_CBU, generarCbu());
+        return usuario().set(datos, SetOptions.merge());
+    }
+
+    /** Actualiza los datos editables del perfil en Firestore. */
+    public Task<Void> actualizarPerfil(String nombre, String alias) {
+        return usuario().update(CAMPO_NOMBRE, nombre, CAMPO_ALIAS, alias);
+    }
+
+    /**
+     * Arma el alias con el primer nombre y el último apellido, sin tildes y en minúsculas.
+     * "María Fernanda Soldani" -> "maria.soldani.mb" (máximo 20 caracteres).
+     */
+    static String generarAlias(String nombre) {
+        String limpio = Normalizer.normalize(nombre, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")              // quita tildes
+                .toLowerCase(Locale.ROOT)
+                .replaceAll("[^a-z0-9 ]", "")
+                .trim();
+        String[] partes = limpio.isEmpty() ? new String[]{"cliente"} : limpio.split("\\s+");
+        String base = partes.length > 1
+                ? partes[0] + "." + partes[partes.length - 1]
+                : partes[0];
+        String alias = base + ".mb";
+        if (alias.length() > LARGO_ALIAS_MAX) {
+            alias = alias.substring(0, LARGO_ALIAS_MAX);
+        }
+        alias = alias.replaceAll("\\.+$", "");           // que no termine en punto
+        while (alias.length() < 6) {
+            alias = alias + "0";
+        }
+        return alias;
+    }
+
+    static String generarCbu() {
+        Random random = new Random();
+        StringBuilder cbu = new StringBuilder(PREFIJO_CBU);
+        for (int i = 0; i < DIGITOS_CUENTA_CBU; i++) {
+            cbu.append(random.nextInt(10));
+        }
+        return cbu.toString();
     }
 
     /**
