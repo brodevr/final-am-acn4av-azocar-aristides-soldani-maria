@@ -27,6 +27,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentChange;
 import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.QuerySnapshot;
 
 import java.text.NumberFormat;
@@ -59,6 +60,10 @@ public class MainActivity extends AppCompatActivity {
     private boolean saldoVisible = true;
     private boolean inicializando = false;
     private boolean asignandoDatos = false;
+
+    // Listeners de Firestore: se conectan en onStart y se cortan en onStop
+    private ListenerRegistration listenerSaldo;
+    private ListenerRegistration listenerMovimientos;
 
     private TextView tvSaludo;
     private TextView tvAvatar;
@@ -134,8 +139,6 @@ public class MainActivity extends AppCompatActivity {
         rvMovimientos.setAdapter(adapter);
 
         actualizarSaldo();
-        escucharSaldo();
-        escucharMovimientos();
 
         btnOjo.setOnClickListener(v -> {
             saldoVisible = !saldoVisible;
@@ -165,6 +168,33 @@ public class MainActivity extends AppCompatActivity {
         tvCotizacionesActualizado = findViewById(R.id.tvCotizacionesActualizado);
         tvErrorCotizaciones.setOnClickListener(v -> cargarCotizaciones());
         cargarCotizaciones();
+    }
+
+    /**
+     * Cada vez que la Home vuelve a verse (por ejemplo al volver de Perfil o Transferir)
+     * se reconectan los listeners, así muestra el nombre, el saldo y los movimientos al día.
+     */
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (repo == null) {
+            return; // no hay sesión: onCreate ya mandó al Login
+        }
+        escucharSaldo();
+        escucharMovimientos();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (listenerSaldo != null) {
+            listenerSaldo.remove();
+            listenerSaldo = null;
+        }
+        if (listenerMovimientos != null) {
+            listenerMovimientos.remove();
+            listenerMovimientos = null;
+        }
     }
 
     @Override
@@ -272,12 +302,9 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    /**
-     * Escucha en tiempo real el documento del usuario.
-     * Pasar "this" hace que el listener se desconecte solo cuando la Activity se detiene.
-     */
+    /** Escucha en tiempo real el documento del usuario (nombre, saldo, alias y CBU). */
     private void escucharSaldo() {
-        repo.usuario().addSnapshotListener(this, (doc, error) -> {
+        listenerSaldo = repo.usuario().addSnapshotListener((doc, error) -> {
             if (error != null) {
                 Toast.makeText(this, R.string.msg_error_carga, Toast.LENGTH_SHORT).show();
                 return;
@@ -323,7 +350,13 @@ public class MainActivity extends AppCompatActivity {
      * aplica solo los cambios que informa Firestore, con su animación.
      */
     private void escucharMovimientos() {
-        repo.ultimosMovimientos().addSnapshotListener(this, (snap, error) -> {
+        // Al reconectar, Firestore vuelve a mandar todos los movimientos como "nuevos":
+        // vaciamos la lista para no duplicarlos
+        int anteriores = movimientos.size();
+        movimientos.clear();
+        adapter.notifyItemRangeRemoved(0, anteriores);
+
+        listenerMovimientos = repo.ultimosMovimientos().addSnapshotListener((snap, error) -> {
             if (error != null || snap == null) {
                 return;
             }
